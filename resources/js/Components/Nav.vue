@@ -56,8 +56,6 @@ const closeMenu = () => {
                                 class="flex gap-2 items-center"
                             >
                                 <ShoppingCartIcon class="w-6 h-6" />
-
-                                <span>Shop Online</span>
                             </Link>
                         </div>
                     </div>

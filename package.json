@@ -18,6 +18,8 @@
     "dependencies": {
         "@inertiajs/vue3": "^2.3.13",
         "@primeuix/themes": "^2.0.3",
+        "aos": "^2.3.4",
+        "primeicons": "^7.0.0",
         "primevue": "^4.5.4"
     }
 }
