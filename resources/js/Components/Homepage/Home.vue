@@ -1,9 +1,67 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+
+const props = defineProps<{
+    homepageBanners: any;
+}>();
+
+const fallbackHeroImages = [
+    "/images/home/homepage-banner-1.png",
+    "/images/home/homepage-banner-2.png",
+    "/images/home/homepage-banner-3.png",
+];
+
+const heroImages = computed<string[]>(() => {
+    const fromProps =
+        props.homepageBanners
+            ?.map((banner: any) => banner?.media?.[0]?.original_url)
+            .filter(Boolean) ?? [];
+
+    return fromProps.length > 0 ? fromProps : fallbackHeroImages;
+});
+
+const currentHeroImage = ref("");
+let heroTimer: number | undefined;
+let heroIndex = 0;
+
+const startHeroRotation = () => {
+    if (heroTimer) {
+        window.clearInterval(heroTimer);
+        heroTimer = undefined;
+    }
+
+    if (heroImages.value.length === 0) {
+        currentHeroImage.value = "";
+        return;
+    }
+
+    heroIndex = 0;
+    currentHeroImage.value = heroImages.value[0];
+
+    if (heroImages.value.length > 1) {
+        heroTimer = window.setInterval(() => {
+            heroIndex = (heroIndex + 1) % heroImages.value.length;
+            currentHeroImage.value = heroImages.value[heroIndex];
+        }, 5000);
+    }
+};
+
+watch(heroImages, startHeroRotation, { immediate: true });
+
+onBeforeUnmount(() => {
+    if (heroTimer) {
+        window.clearInterval(heroTimer);
+    }
+});
+</script>
+
 <template>
     <section class="relative text-white overflow-hidden h-screen">
         <img
-            src="/images/home/homepage-banner.png"
+            :src="currentHeroImage"
             alt=""
-            class="absolute inset-0 w-full h-full object-cover z-0"
+            class="absolute inset-0 w-full h-full object-cover z-0 hero-fade"
+            :key="currentHeroImage"
         />
 
         <div
@@ -65,4 +123,20 @@
     </section>
 </template>
 
-<script setup lang="ts"></script>
+<style scoped>
+@keyframes heroFadeIn {
+    from {
+        opacity: 0.1;
+        transform: scale(1.01);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.hero-fade {
+    animation: heroFadeIn 1600ms ease-in-out;
+    will-change: opacity, transform;
+}
+</style>
